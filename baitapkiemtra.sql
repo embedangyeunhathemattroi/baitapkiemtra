@@ -1,5 +1,5 @@
-create database kiemtrathuchanhsession4;
-use kiemtrathuchanhsession4;
+create database kiemtrathuchanhsession4ss;
+use kiemtrathuchanhsession4ss;
 
 create table Reader (
        reader_id int auto_increment primary key ,
@@ -20,23 +20,19 @@ create table Borrow (
         borrow_date date default(current_date) ,
         return_date date,
         
-         PRIMARY KEY (reader_id ,book_id ),
+        PRIMARY KEY (reader_id ,book_id ),
 
     -- Khóa ngoại
     FOREIGN KEY (reader_id) REFERENCES Reader(reader_id),
     FOREIGN KEY (book_id) REFERENCES Book(book_id)
 );
--- 1.	Thêm cột email (VARCHAR(100), UNIQUE) vào bảng Reader
-alter table Reader add email VARCHAR(100) ;
 
+ALTER TABLE Reader ADD COLUMN email VARCHAR(100);
 
--- 2.	Sửa kiểu dữ liệu cột author thành VARCHAR(150)
-alter table Book modify author VARCHAR(150) ;
+ALTER TABLE Book MODIFY COLUMN author VARCHAR(150);
 
--- 3.	Thêm ràng buộc để return_date lớn hơn hoặc bằng borrow_date
-
-
-
+ALTER TABLE Borrow ADD CONSTRAINT chk_return_date 
+CHECK (return_date >= borrow_date OR return_date IS NULL);
 
 select * from Reader;
 insert into Reader(reader_id,reader_name,phone,email,register_date)
@@ -53,23 +49,23 @@ values
 ('103','Lập trình Java','Lê Minh C','2019'),
 ('104','Hệ quản trị MySQL','Phạm Văn D','2021');
 
-
 select * from Borrow;
-insert into Book(reader_id,	book_id	,borrow_date,return_date)
+insert into Borrow(reader_id, book_id, borrow_date, return_date)
 values
 ('1','101','2024-09-15',NULL),
 ('1','102','2024-09-15','2024-09-25'),
 ('2','103','2024-09-18',NULL);
 
 -- cap nhat du lieu
--- ●	Cập nhật return_date thành 2024-10-01 cho tất cả các lượt mượn có reader_id = 1
--- Cập nhật năm xuất bản (publish_year) thành 2023 cho các sách có publish_year >= 2021
-UPDATE Borrow SET publish_year = 2023 WHERE publish_year >=2021;
--- xoa du lieu các lượt mượn sách có borrow_date < '2024-09-18'
-DELETE FROM Borrow
-WHERE borrow_date < '2024-09-18';
--- Truy vấn dữ liệu Viết các câu SELECT lấy ra dữ liệu ở 3 bảng.
-select *from Reader;
-select *from Book;
-select *from Borrow;
+UPDATE Borrow SET return_date = '2024-10-01' 
+WHERE reader_id = 1 AND book_id = 101; 
 
+UPDATE Book SET publish_year = 2023 
+WHERE book_id IN (102, 104);
+
+DELETE FROM Borrow 
+WHERE reader_id = 1 AND book_id = 102; 
+
+select * from Reader;
+select * from Book;
+select * from Borrow;
